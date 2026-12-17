@@ -106,7 +106,8 @@ button.b{font:800 18px/1 Nunito,system-ui,sans-serif;border-radius:999px;padding
 #sim{animation:pulsa 1.4s ease-in-out infinite}
 @keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 #nao,#volta{background:#fff;color:#4a0b20;box-shadow:0 4px 0 #4a0b20}
-#nao.yes{background:#d4163f;color:#fff;border-color:#a80f30;box-shadow:0 5px 0 #a80f30}
+#bravo{flex-basis:100%;margin:0;font:900 clamp(28px,7vw,40px)/1.05 Nunito,system-ui,sans-serif;color:#c8143c;text-align:center;animation:pop .35s cubic-bezier(.3,1.6,.5,1),treme .45s .35s 3}
+@keyframes treme{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(7px) rotate(3deg)}60%{transform:translateX(-5px) rotate(-2deg)}80%{transform:translateX(5px) rotate(2deg)}}
 #volta:disabled{visibility:hidden}
 button.b:active{translate:0 3px;box-shadow:none}
 button.b:focus-visible{outline:3px solid #f4b73a;outline-offset:4px}
@@ -263,6 +264,7 @@ button.b:focus-visible{outline:3px solid #f4b73a;outline-offset:4px}
       <p>Gosto de quem eu sou perto de você. Então, sem rodeio:</p>
       <h2>Quer namorar comigo?</h2>
       <div class="botoes">
+        <p id="bravo" role="alert" hidden>QUER MORRER É?</p>
         <button class="b" id="sim" type="button">Sim</button>
         <button class="b" id="nao" type="button">Não</button>
       </div>
@@ -503,16 +505,15 @@ ${pep(148,242,.66,{a:'cima',an:'danca'})}${pep(252,242,.66,{a:'cima',an:'danca',
 }
 
 /* ---------- fluxo ---------- */
-const frases=['Não','Tem certeza?','A vovó tá vendo','Os pepinelsons vão chorar','Olha o Sim ali','Traí o Jorge à toa?','Última chance','Então tá: Sim'];
-const fim=frases.length-1;
+const fim=3; /* na 3ª tentativa o Não some e aparece o QUER MORRER É? */
 let S={stage:1,cena:0,tries:0,when:0};
 const sim=$('sim'),nao=$('nao');
 
 function paint(){
   const t=Math.min(S.tries,fim);
-  nao.textContent=frases[t];
-  nao.classList.toggle('yes',t===fim);
-  sim.style.fontSize=Math.min(18+t*4,44)+'px';
+  nao.hidden=t>=fim;
+  $('bravo').hidden=t<fim;
+  sim.style.fontSize=(18+t*7)+'px';
 }
 function paintCena(){
   const c=Math.max(0,Math.min(2,S.cena|0));
@@ -557,7 +558,7 @@ function foge(){
 }
 nao.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')foge()});
 nao.addEventListener('pointerdown',e=>{if(S.tries<fim){e.preventDefault();foge()}});
-nao.addEventListener('click',()=>{if(performance.now()-ultimo<600)return;if(S.tries>=fim)aceita(nao);else foge()});
+nao.addEventListener('click',()=>{if(performance.now()-ultimo<600)return;foge()});
 sim.addEventListener('click',()=>aceita(sim));
 
 const cores=['#d4163f','#ec4a70','#ff9cb0','#f4b73a','#ffffff'];
